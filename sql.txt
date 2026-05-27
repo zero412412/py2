@@ -1,0 +1,84 @@
+-- ============================================
+-- СОЗДАНИЕ БАЗЫ ДАННЫХ ShoeStore
+-- ============================================
+
+-- 1. Создаем базу (если нет)
+IF DB_ID('ShoeStore') IS NULL
+    CREATE DATABASE ShoeStore;
+GO
+
+USE ShoeStore;
+GO
+
+-- 2. Создаем таблицы
+CREATE TABLE Users (
+    UserID INT PRIMARY KEY IDENTITY(1,1),
+    FullName NVARCHAR(100) NOT NULL,
+    Login NVARCHAR(100) UNIQUE NOT NULL,
+    Password NVARCHAR(50) NOT NULL,
+    Role NVARCHAR(50) NOT NULL
+);
+GO
+
+CREATE TABLE PickupPoints (
+    PointID INT PRIMARY KEY IDENTITY(1,1),
+    Address NVARCHAR(200) NOT NULL,
+    City NVARCHAR(50) DEFAULT 'Лесной'
+);
+GO
+
+CREATE TABLE Products (
+    Article NVARCHAR(20) PRIMARY KEY,
+    ProductName NVARCHAR(100) NOT NULL,
+    Unit NVARCHAR(10) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL,
+    Supplier NVARCHAR(100),
+    Manufacturer NVARCHAR(100),
+    Category NVARCHAR(50),
+    Discount INT DEFAULT 0,
+    QuantityOnStock INT DEFAULT 0,
+    Description NVARCHAR(MAX),
+    Photo NVARCHAR(100)
+);
+GO
+
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY IDENTITY(1,1),
+    OrderNumber INT UNIQUE NOT NULL,
+    OrderDate DATETIME NOT NULL DEFAULT GETDATE(),
+    DeliveryDate DATETIME,
+    PointID INT,
+    CustomerName NVARCHAR(100),
+    PickupCode INT,
+    Status NVARCHAR(50) DEFAULT 'Новый',
+    FOREIGN KEY (PointID) REFERENCES PickupPoints(PointID)
+);
+GO
+
+CREATE TABLE OrderDetails (
+    DetailID INT PRIMARY KEY IDENTITY(1,1),
+    OrderID INT,
+    Article NVARCHAR(20),
+    Quantity INT,
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
+    FOREIGN KEY (Article) REFERENCES Products(Article)
+);
+GO
+
+-- 3. Добавляем тестовые данные
+INSERT INTO Users (FullName, Login, Password, Role) VALUES
+(N'Администратор', 'admin', 'admin123', 'admin'),
+(N'Менеджер Иванов', 'manager1', 'manager123', 'manager'),
+(N'Клиент Петров', 'client1', 'client123', 'client');
+GO
+
+INSERT INTO PickupPoints (Address, City) VALUES
+(N'ул. Ленина, 10', N'Лесной'),
+(N'пр. Мира, 25', N'Лесной');
+GO
+
+INSERT INTO Products (Article, ProductName, Unit, Price, Category, QuantityOnStock) VALUES
+('SH001', N'Кроссовки Nike Air', N'шт.', 5999.00, N'Мужская обувь', 10),
+('SH002', N'Туфли классические', N'шт.', 4500.00, N'Мужская обувь', 8),
+('SH003', N'Ботинки зимние', N'шт.', 7200.00, N'Женская обувь', 12);
+GO
